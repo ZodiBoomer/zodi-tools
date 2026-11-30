@@ -1,0 +1,32 @@
+name: Google Docs Bridge CI
+
+on:
+  pull_request:
+    paths:
+      - "google-docs-bridge/**"
+      - ".github/workflows/google-docs-bridge.yml"
+  push:
+    branches: [main]
+    paths:
+      - "google-docs-bridge/**"
+      - ".github/workflows/google-docs-bridge.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: google-docs-bridge/package.json
+      - name: Install dependencies
+        working-directory: google-docs-bridge
+        run: npm install
+      - name: Build
+        working-directory: google-docs-bridge
+        run: npm run build
