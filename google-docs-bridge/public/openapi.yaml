@@ -1,0 +1,90 @@
+openapi: 3.1.0
+info:
+  title: Google Docs Bridge
+  version: 0.1.0
+  description: Read and make controlled edits to the one Google Doc authorized by the connected account.
+servers:
+  - url: https://google-docs-bridge-zodi4.vercel.app
+paths:
+  /api/health:
+    get:
+      operationId: getBridgeHealth
+      summary: Check bridge configuration
+      security: []
+      responses:
+        "200":
+          description: Service health and configuration flags; never returns secrets.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  service: { type: string }
+                  oauthConfigured: { type: boolean }
+                  documentConfigured: { type: boolean }
+                  encryptionConfigured: { type: boolean }
+  /api/document:
+    get:
+      operationId: readGoogleDocument
+      summary: Read the connected Google Doc
+      description: Reads only the single document preconfigured on this bridge.
+      security:
+        - BridgeToken: []
+      responses:
+        "200":
+          description: Document contents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  documentId: { type: string }
+                  title: { type: string }
+                  text: { type: string }
+                  account: { type: string }
+                required: [documentId, title, text, account]
+        "400":
+          description: Authorization or Google Docs API error
+    post:
+      operationId: editGoogleDocument
+      summary: Append text or replace exact text in the connected Google Doc
+      description: Append adds content at the end. Replace changes every exact, case-sensitive occurrence of findText. Confirm the intended change with the user before calling.
+      security:
+        - BridgeToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    action: { const: append }
+                    text: { type: string, minLength: 1 }
+                  required: [action, text]
+                - type: object
+                  properties:
+                    action: { const: replace }
+                    findText: { type: string, minLength: 1 }
+                    replaceText: { type: string }
+                  required: [action, findText]
+      responses:
+        "200":
+          description: Edit result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  action: { type: string }
+                  occurrencesChanged: { type: integer }
+        "400":
+          description: Invalid request or Google Docs API error
+components:
+  securitySchemes:
+    BridgeToken:
+      type: http
+      scheme: bearer
+      bearerFormat: encrypted bridge token
