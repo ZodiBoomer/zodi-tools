@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: Read and make controlled edits to the one Google Doc authorized by the connected account.
 servers:
-  - url: https://google-docs-bridge-zodi4.vercel.app
+  - url: https://google-docs-bridge-git-feat-google-docs-bridge-zodi4.vercel.app
 paths:
   /api/health:
     get:
