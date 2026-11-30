@@ -42,16 +42,16 @@ export function extractText(value: unknown): string {
   if (!value || typeof value !== "object") return "";
   const obj = value as Record<string, unknown>;
   let output = "";
-  if (Array.isArray(obj.content)) {
-    for (const child of obj.content) output += extractText(child);
+  if (typeof (obj.textRun as Record<string, unknown> | undefined)?.content === "string") {
+    output += (obj.textRun as Record<string, unknown>).content as string;
   }
-  if (obj.textRun && typeof obj.textRun === "object") {
-    const content = (obj.textRun as Record<string, unknown>).content;
-    if (typeof content === "string") output += content;
+  for (const key of ["content", "elements", "tableRows", "tableCells"]) {
+    if (Array.isArray(obj[key])) {
+      for (const child of obj[key] as unknown[]) output += extractText(child);
+    }
   }
-  if (obj.paragraph && typeof obj.paragraph === "object") output += extractText(obj.paragraph);
-  if (obj.table && typeof obj.table === "object") output += extractText(obj.table);
-  if (obj.tableRows && Array.isArray(obj.tableRows)) output += extractText({ content: obj.tableRows });
-  if (obj.tableCells && Array.isArray(obj.tableCells)) output += extractText({ content: obj.tableCells });
+  for (const key of ["paragraph", "table"]) {
+    if (obj[key] && typeof obj[key] === "object") output += extractText(obj[key]);
+  }
   return output;
 }
